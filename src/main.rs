@@ -1,5 +1,4 @@
-use crate::models::base::user::User;
-use crate::models::chat::chat::Chat;
+pub mod models;
 
 
 fn main() {
