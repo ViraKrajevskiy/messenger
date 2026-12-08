@@ -1,3 +1,3 @@
-mod chat;
-mod base_models;
+pub mod chat;
+pub mod base_models;
 pub mod tokens;

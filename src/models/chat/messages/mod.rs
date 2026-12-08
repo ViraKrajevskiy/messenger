@@ -1,1 +1,1 @@
-mod message_models;
+pub mod message_models;

@@ -7,3 +7,4 @@ edition = "2024"
 chrono = "0.4.45"
 uuid = { version = "1.29.3", features = ["v4"] }
 rand = "0.10.4"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
