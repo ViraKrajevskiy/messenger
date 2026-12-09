@@ -1,4 +1,6 @@
 use std::time::Instant;
+use std::collections::VecDeque;
+
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum JobStatus {
@@ -26,5 +28,28 @@ impl Job {
             text,
             taken_at: None,
         }
+    }
+}
+
+
+pub struct JobQueue {
+    jobs: VecDeque<Job>,
+    next_id:u32,
+}
+
+impl JobQueue {
+    pub fn new() -> Self {
+        JobQueue {
+            jobs: VecDeque::new(),
+            next_id: 1,
+        }
+    }
+
+    pub fn add(&mut self, text: String) -> u32 {
+        let id = self.next_id;
+        let job = Job::new(id, text);
+        self.jobs.push_back(job);
+        self.next_id += 1;
+        id
     }
 }
