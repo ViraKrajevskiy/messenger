@@ -1,6 +1,7 @@
 pub mod models;
 pub mod worker;
+mod database_controller;
 
 fn main() {
-    println!("Hello, world!");
+    database_check();
 }
