@@ -1,12 +1,17 @@
 use uuid::Uuid;
+use sea_orm::entity::prelude::*;
 
-#[derive(Debug, Clone)]
-pub struct User{
-    pub id:Uuid,
+#[sea_orm::model]
+#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
+#[sea_orm(table_name = "users")]
+pub struct Model {
+    #[sea_orm(primary_key, auto_increment = false)]
+    pub id: Uuid,
     pub username: String,
-    pub surname:String,
+    pub surname: String,
     pub email: String,
-    pub password_hash:String,
-    pub chat_ids: Vec<Uuid>,
+    pub password_hash: String,
+    pub created_at: DateTimeUtc,
 }
 
+impl ActiveModelBehavior for ActiveModel {}

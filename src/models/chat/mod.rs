@@ -1,2 +1,2 @@
 pub mod chat_models;
-pub mod messages;
+pub mod message_models;
