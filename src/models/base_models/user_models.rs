@@ -12,6 +12,9 @@ pub struct Model {
     pub email: String,
     pub password_hash: String,
     pub created_at: DateTimeUtc,
+
+    #[sea_orm(has_many)]
+    pub chat_participants: HasMany<crate::models::chat::chat_participant_models::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}
