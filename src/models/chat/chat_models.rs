@@ -20,11 +20,3 @@ pub struct Model {
 
 impl ActiveModelBehavior for ActiveModel {}
 
-
-#[derive(Debug, Clone)]
-pub enum ChatState {
-    Active,
-    Archived,
-    Deleted,
-}
-

@@ -1,14 +1,6 @@
 use uuid::Uuid;
 use sea_orm::entity::prelude::*;
 
-#[derive(Debug,Clone)]
-pub enum MessageStatus{
-    Sent,
-    Delivered,
-    Read,
-    Unread,
-}
-
 #[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "message")]

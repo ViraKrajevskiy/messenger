@@ -7,8 +7,6 @@ autobins = false
 [dependencies]
 chrono = "0.4.45"
 uuid = { version = "1.29.3", features = ["v4"] }
-rand = "0.10.4"
-rusqlite = { version = "0.43.0", features = ["bundled"] }
 sea-orm = {version =  "2.0.4" ,features= ["sqlx-sqlite","runtime-tokio-rustls","macros","with-chrono","with-uuid"]}
 tokio = {version = "1",features = ["macros","rt-multi-thread"]}
 argon2 = { version = "0.6.0", features = ["rand_core"] }

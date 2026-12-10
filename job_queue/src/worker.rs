@@ -4,7 +4,7 @@ use std::{
     net::TcpStream,
     path::Path,
     thread,
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 const SERVER_ADDRESS: &str = "127.0.0.1:5757";
@@ -51,7 +51,11 @@ pub fn process_one_job_at(server_address: &str, log_file: &Path) -> io::Result<b
         .create(true)
         .append(true)
         .open(log_file)?;
-    writeln!(log, "{id}|{job_text}")?;
+    let processed_at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|error| io::Error::new(io::ErrorKind::Other, error))?
+        .as_secs();
+    writeln!(log, "{processed_at}|{id}|{job_text}")?;
 
     let confirmation = send_command(server_address, &format!("CONFIRM {id}"))?;
     if confirmation.trim() != "OK" {

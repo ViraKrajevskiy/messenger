@@ -120,9 +120,18 @@ mod tests {
 
         let mut queue = server.join().expect("test server thread should finish");
         assert_eq!(process_command("TAKE", &mut queue), "EMPTY");
+        let log = fs::read_to_string(&log_file).expect("worker should write its log");
+        let mut log_fields = log.trim_end().splitn(3, '|');
+        assert!(
+            log_fields
+                .next()
+                .and_then(|value| value.parse::<u64>().ok())
+                .is_some()
+        );
+        assert_eq!(log_fields.next(), Some("1"));
         assert_eq!(
-            fs::read_to_string(&log_file).expect("worker should write its log"),
-            "1|CHAT_MESSAGE|chat-1|sender-1|hello from messenger\n"
+            log_fields.next(),
+            Some("CHAT_MESSAGE|chat-1|sender-1|hello from messenger")
         );
         fs::remove_file(log_file).expect("temporary worker log should be removed");
     }
