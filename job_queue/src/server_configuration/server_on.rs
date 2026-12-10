@@ -46,7 +46,13 @@ fn handle_connection_with_save(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::thread;
+    use std::{
+        fs,
+        io::{BufRead, BufReader, Write},
+        net::TcpStream,
+        thread,
+        time::{SystemTime, UNIX_EPOCH},
+    };
 
     #[test]
     fn tcp_client_receives_the_add_response() {
@@ -71,5 +77,63 @@ mod tests {
 
         server.join().expect("test server thread should finish");
         assert_eq!(response.trim(), "OK 1");
+    }
+
+    #[test]
+    fn messenger_job_is_processed_by_worker_and_confirmed() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("test listener should bind");
+        let address = listener
+            .local_addr()
+            .expect("listener should have an address");
+        let worker_address = address.to_string();
+        let server = thread::spawn(move || {
+            let mut queue = JobQueue::new();
+
+            for _ in 0..3 {
+                let (stream, _) = listener.accept().expect("test client should connect");
+                handle_connection_with_save(stream, &mut queue, |_| Ok(()))
+                    .expect("server should handle client command");
+            }
+
+            queue
+        });
+
+        let add_response = send_test_command(
+            address,
+            "ADD CHAT_MESSAGE|chat-1|sender-1|hello from messenger",
+        );
+        assert_eq!(add_response, "OK 1");
+
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock should be after Unix epoch")
+            .as_nanos();
+        let log_file = std::env::temp_dir().join(format!(
+            "job_queue_worker_test_{}_{}.txt",
+            std::process::id(),
+            unique
+        ));
+        assert!(
+            crate::worker::process_one_job_at(&worker_address, &log_file)
+                .expect("worker should process and confirm the job")
+        );
+
+        let mut queue = server.join().expect("test server thread should finish");
+        assert_eq!(process_command("TAKE", &mut queue), "EMPTY");
+        assert_eq!(
+            fs::read_to_string(&log_file).expect("worker should write its log"),
+            "1|CHAT_MESSAGE|chat-1|sender-1|hello from messenger\n"
+        );
+        fs::remove_file(log_file).expect("temporary worker log should be removed");
+    }
+
+    fn send_test_command(address: std::net::SocketAddr, command: &str) -> String {
+        let mut stream = TcpStream::connect(address).expect("messenger should connect");
+        writeln!(stream, "{command}").expect("messenger should send command");
+        let mut response = String::new();
+        BufReader::new(stream)
+            .read_line(&mut response)
+            .expect("messenger should receive response");
+        response.trim().to_string()
     }
 }

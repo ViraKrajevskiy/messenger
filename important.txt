@@ -10,7 +10,7 @@ cargo run --bin messenger_db
 
 Отправлять команды очереди вручную
 function Send-QueueCommand($command) {
-    $client = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 7878)
+    $client = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 5757)
     $stream = $client.GetStream()
     $writer = [System.IO.StreamWriter]::new($stream)
     $reader = [System.IO.StreamReader]::new($stream)

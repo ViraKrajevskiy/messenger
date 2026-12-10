@@ -1,6 +1,3 @@
-mod queue;
-mod server_configuration;
-
 fn main() -> std::io::Result<()> {
-    server_configuration::main_server_function()
+    job_queue::server_configuration::main_server_function()
 }
