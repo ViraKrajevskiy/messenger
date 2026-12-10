@@ -1,4 +1,4 @@
-mod worker;
+mod queue;
 mod server_configuration;
 
 fn main() -> std::io::Result<()> {

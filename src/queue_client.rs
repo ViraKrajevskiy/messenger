@@ -2,7 +2,7 @@ use std::io::{self, BufRead, BufReader, Write};
 use std::net::TcpStream;
 use uuid::Uuid;
 
-const QUEUE_SERVER_ADDRESS: &str = "127.0.0.1:7878";
+const QUEUE_SERVER_ADDRESS: &str = "127.0.0.1:5757";
 
 pub fn enqueue_chat_message(chat_id: Uuid, sender_id: Uuid, text: &str) -> io::Result<u32> {
     let safe_text = text.replace(['\r', '\n'], " ");

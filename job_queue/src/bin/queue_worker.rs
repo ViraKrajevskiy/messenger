@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-const SERVER_ADDRESS: &str = "127.0.0.1:7878";
+const SERVER_ADDRESS: &str = "127.0.0.1:5757";
 const LOG_FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/processed_jobs.txt");
 
 fn main() {
@@ -37,11 +37,14 @@ fn process_one_job() -> io::Result<bool> {
     };
 
     let (id_text, job_text) = job_data.split_once(' ').ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidData, "сервер вернул задание без текста")
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "сервер вернул задание без текста",
+        )
     })?;
-    let id = id_text.parse::<u32>().map_err(|_| {
-        io::Error::new(io::ErrorKind::InvalidData, "сервер вернул неправильный ID")
-    })?;
+    let id = id_text
+        .parse::<u32>()
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "сервер вернул неправильный ID"))?;
 
     let mut log = OpenOptions::new()
         .create(true)
@@ -53,7 +56,10 @@ fn process_one_job() -> io::Result<bool> {
     if confirmation.trim() != "OK" {
         return Err(io::Error::new(
             io::ErrorKind::Other,
-            format!("задание {id} записано в лог, но сервер не подтвердил его: {}", confirmation.trim()),
+            format!(
+                "задание {id} записано в лог, но сервер не подтвердил его: {}",
+                confirmation.trim()
+            ),
         ));
     }
 

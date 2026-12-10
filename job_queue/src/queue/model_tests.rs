@@ -1,4 +1,5 @@
 use super::*;
+use std::time::UNIX_EPOCH;
 use std::{fs, path::PathBuf};
 
 fn temporary_state_file(test_name: &str) -> PathBuf {
@@ -85,7 +86,9 @@ fn queue_state_survives_save_and_reload() {
     assert_eq!(restored.jobs[0].text, "persist this job");
 
     assert!(restored.confirm(id));
-    restored.save_to_path(&path).expect("confirmed state should save");
+    restored
+        .save_to_path(&path)
+        .expect("confirmed state should save");
     let mut restored_again = JobQueue::load_from_path(&path).expect("confirmed state should load");
     assert_eq!(restored_again.jobs[0].status, JobStatus::Done);
     assert_eq!(restored_again.add("next job".to_string()), id + 1);
@@ -100,10 +103,14 @@ fn expired_job_is_retried_after_reload() {
     queue.add("retry after restart".to_string());
     queue.take().expect("job should be taken");
     queue.jobs[0].taken_at = Some(SystemTime::now() - JOB_TIMEOUT - Duration::from_secs(2));
-    queue.save_to_path(&path).expect("expired state should save");
+    queue
+        .save_to_path(&path)
+        .expect("expired state should save");
 
     let mut restored = JobQueue::load_from_path(&path).expect("expired state should load");
-    let retried = restored.take().expect("expired job should become available again");
+    let retried = restored
+        .take()
+        .expect("expired job should become available again");
     assert_eq!(retried.status, JobStatus::InProgress);
     assert_eq!(retried.attempts, 2);
 
