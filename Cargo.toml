@@ -2,6 +2,7 @@
 name = "messenger"
 version = "0.1.0"
 edition = "2024"
+autobins = false
 
 [dependencies]
 chrono = "0.4.45"
@@ -11,3 +12,7 @@ rusqlite = { version = "0.43.0", features = ["bundled"] }
 sea-orm = {version =  "2.0.4" ,features= ["sqlx-sqlite","runtime-tokio-rustls","macros","with-chrono","with-uuid"]}
 tokio = {version = "1",features = ["macros","rt-multi-thread"]}
 argon2 = { version = "0.6.0", features = ["rand_core"] }
+
+[[bin]]
+name = "messenger_db"
+path = "src/bin/messenger_db.rs"

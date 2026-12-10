@@ -2,3 +2,6 @@
 .idea
 .env
 messenger.db
+target
+jobs.txt
+processed_jobs.txt

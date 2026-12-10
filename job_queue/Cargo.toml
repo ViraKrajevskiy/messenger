@@ -1,0 +1,13 @@
+[package]
+name = "job_queue"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+
+[[bin]]
+name = "queue_server"
+path = "src/main.rs"
+
+[[bin]]
+name = "queue_worker"
+path = "src/bin/queue_worker.rs"

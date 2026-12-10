@@ -6,6 +6,8 @@ mod database_controller;
 mod terminal_input;
 #[path = "../password_hashing.rs"]
 mod password_hashing;
+#[path = "../queue_client.rs"]
+mod queue_client;
 
 use terminal_input::read_input;
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, Set};
@@ -210,7 +212,7 @@ async fn open_chat(
                     id: Set(Uuid::new_v4()),
                     chat_id: Set(chat_id),
                     sender: Set(user_id),
-                    title: Set(text),
+                    title: Set(text.clone()),
                     created_at: Set(chrono::Utc::now()),
                     status: Set("Sent".to_owned()),
                 };
@@ -218,6 +220,13 @@ async fn open_chat(
                 models::chat::message_models::Entity::insert(message)
                     .exec(db)
                     .await?;
+
+                match queue_client::enqueue_chat_message(chat_id, user_id, &text) {
+                    Ok(job_id) => println!("Сообщение сохранено; задание очереди #{job_id} создано."),
+                    Err(error) => eprintln!(
+                        "Сообщение сохранено в чате, но не попало в очередь. Запусти queue_server. Ошибка: {error}"
+                    ),
+                }
             }
         }
     }
