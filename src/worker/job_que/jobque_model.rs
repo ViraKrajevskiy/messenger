@@ -87,6 +87,8 @@ impl JobQueue {
     }
 
     pub fn confirm(&mut self, id: u32) -> bool {
+        self.requeue_expired();
+
         let Some(job) = self.jobs
             .iter_mut()
             .find(|job| job.id == id && job.status == JobStatus::InProgress)
@@ -122,12 +124,12 @@ impl JobQueue {
             ));
         }
 
-        fs::write("jobs.txt", contents)
+        fs::write(jobs_file_path(), contents)
     }
 
 
     pub fn load_from_file() -> io::Result<Self> {
-        let contents = match fs::read_to_string("jobs.txt") {
+        let contents = match fs::read_to_string(jobs_file_path()) {
             Ok(contents) => contents,
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 return Ok(Self::new());
@@ -193,57 +195,10 @@ impl JobQueue {
 
 }
 
+fn jobs_file_path() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("jobs.txt")
+}
+
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn job_can_be_added_taken_and_confirmed() {
-        let mut queue = JobQueue::new();
-
-        let id = queue.add("test job".to_string());
-        let job = queue.take().expect("queue should return a job");
-
-        assert_eq!(job.id, id);
-        assert_eq!(job.status, JobStatus::InProgress);
-        assert_eq!(job.attempts, 1);
-
-        assert!(queue.confirm(id));
-        assert!(queue.take().is_none());
-    }
-}
-
-#[test]
-fn expired_job_returns_to_waiting() {
-    let mut queue = JobQueue::new();
-    queue.add("test".to_string());
-    let _taken_job = queue.take().unwrap();
-
-    let job = queue.jobs.front_mut().unwrap();
-    job.taken_at = Some(SystemTime::now() - JOB_TIMEOUT - Duration::from_secs(1));
-
-    queue.requeue_expired();
-
-    assert_eq!(
-        queue.jobs.front().unwrap().status,
-        JobStatus::Waiting
-    );
-}
-
-#[test]
-fn expired_job_after_third_attempt_goes_to_set_aside() {
-    let mut queue = JobQueue::new();
-    queue.add("test".to_string());
-    let _taken_job = queue.take().unwrap();
-
-    let job = queue.jobs.front_mut().unwrap();
-    job.attempts = 3;
-    job.taken_at = Some(SystemTime::now() - JOB_TIMEOUT - Duration::from_secs(1));
-
-    queue.requeue_expired();
-
-    assert_eq!(
-        queue.jobs.front().unwrap().status,
-        JobStatus::SetAside
-    );
-}
+#[path = "jobque_model_tests.rs"]
+mod tests;
