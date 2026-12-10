@@ -1,6 +1,5 @@
-use std::{collections::VecDeque, fs, io, time::{Duration, SystemTime, UNIX_EPOCH}, };
+use std::{collections::VecDeque, fs, io, path::Path, time::{Duration, SystemTime, UNIX_EPOCH}};
 const JOB_TIMEOUT: Duration = Duration::from_secs(10);
-
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum JobStatus {
@@ -101,8 +100,11 @@ impl JobQueue {
         true
     }
 
-
     pub fn save_to_file(&self) -> io::Result<()> {
+        self.save_to_path(&jobs_file_path())
+    }
+
+    fn save_to_path(&self, path: &Path) -> io::Result<()> {
         let mut contents = String::new();
 
         for job in &self.jobs {
@@ -112,7 +114,6 @@ impl JobQueue {
                 JobStatus::Done => "Done",
                 JobStatus::SetAside => "SetAside",
             };
-
             let taken_at = job.taken_at
                 .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
                 .map(|time| time.as_secs().to_string())
@@ -123,13 +124,15 @@ impl JobQueue {
                 job.id, status, job.attempts, taken_at, job.text
             ));
         }
-
-        fs::write(jobs_file_path(), contents)
+        fs::write(path, contents)
     }
 
-
     pub fn load_from_file() -> io::Result<Self> {
-        let contents = match fs::read_to_string(jobs_file_path()) {
+        Self::load_from_path(&jobs_file_path())
+    }
+
+    fn load_from_path(path: &Path) -> io::Result<Self> {
+        let contents = match fs::read_to_string(path) {
             Ok(contents) => contents,
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 return Ok(Self::new());
@@ -187,12 +190,8 @@ impl JobQueue {
                 taken_at,
             });
         }
-
         Ok(queue)
     }
-
-
-
 }
 
 fn jobs_file_path() -> std::path::PathBuf {

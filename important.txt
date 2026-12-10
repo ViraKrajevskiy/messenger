@@ -1,0 +1,36 @@
+
+сервер очереди:
+cargo run --manifest-path .\job_queue\Cargo.toml --bin queue_server
+
+Worker
+cargo run --manifest-path .\job_queue\Cargo.toml --bin queue_worker
+
+мессенджер
+cargo run --bin messenger_db
+
+Отправлять команды очереди вручную
+function Send-QueueCommand($command) {
+    $client = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 7878)
+    $stream = $client.GetStream()
+    $writer = [System.IO.StreamWriter]::new($stream)
+    $reader = [System.IO.StreamReader]::new($stream)
+    $writer.AutoFlush = $true
+    $writer.WriteLine($command)
+    $reply = $reader.ReadLine()
+    $client.Close()
+    $reply
+}
+
+Send-QueueCommand "ADD проверить очередь"
+Send-QueueCommand "TAKE"
+Send-QueueCommand "CONFIRM 1"
+
+Смотреть файлы очереди
+Get-Content .\job_queue\jobs.txt
+Get-Content .\job_queue\processed_jobs.txt
+
+Проверить сборку и тесты очереди
+cargo check --bin messenger_db
+cargo check --manifest-path .\job_queue\Cargo.toml --bin queue_server
+cargo check --manifest-path .\job_queue\Cargo.toml --bin queue_worker
+cargo test --manifest-path .\job_queue\Cargo.toml --bin queue_server
