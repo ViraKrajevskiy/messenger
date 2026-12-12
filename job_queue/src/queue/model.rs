@@ -34,6 +34,7 @@ impl Job {
 }
 
 pub struct JobQueue {
+    // Очередь живёт в памяти сервера; текст команды приходит через аргументы методов.
     pub(super) jobs: VecDeque<Job>,
     pub(super) next_id: u32,
 }

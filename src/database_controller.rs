@@ -1,15 +1,13 @@
-use sea_orm::{ConnectionTrait, Database, DatabaseConnection, DbErr, DbBackend, Schema, Statement};
+use sea_orm::{ConnectionTrait, Database, DatabaseConnection, DbBackend, DbErr, Schema, Statement};
 
 pub async fn open_data_base() -> Result<DatabaseConnection, DbErr> {
     Database::connect("sqlite://messenger.db?mode=rwc").await
-
 }
 
 pub async fn create_users_table(db: &DatabaseConnection) -> Result<(), DbErr> {
     let schema = Schema::new(DbBackend::Sqlite);
-    let mut table = schema.create_table_from_entity(
-        crate::models::base_models::user_models::Entity
-    );
+    let mut table =
+        schema.create_table_from_entity(crate::models::base_models::user_models::Entity);
     table.if_not_exists();
 
     db.execute(&table).await?;
@@ -37,11 +35,9 @@ pub async fn create_users_table(db: &DatabaseConnection) -> Result<(), DbErr> {
     Ok(())
 }
 
-pub async fn create_chat_table(db: &DatabaseConnection) -> Result<(), DbErr>{
+pub async fn create_chat_table(db: &DatabaseConnection) -> Result<(), DbErr> {
     let schema = Schema::new(DbBackend::Sqlite);
-    let mut table = schema.create_table_from_entity(
-        crate::models::chat::chat_models::Entity
-    );
+    let mut table = schema.create_table_from_entity(crate::models::chat::chat_models::Entity);
 
     table.if_not_exists();
 
@@ -51,21 +47,17 @@ pub async fn create_chat_table(db: &DatabaseConnection) -> Result<(), DbErr>{
 
 pub async fn create_chat_participants_table(db: &DatabaseConnection) -> Result<(), DbErr> {
     let schema = Schema::new(DbBackend::Sqlite);
-    let mut table = schema.create_table_from_entity(
-        crate::models::chat::chat_participant_models::Entity
-    );
+    let mut table =
+        schema.create_table_from_entity(crate::models::chat::chat_participant_models::Entity);
     table.if_not_exists();
     db.execute(&table).await?;
     Ok(())
 }
 
-pub async fn create_message_table(db: &DatabaseConnection) -> Result<(), DbErr>{
+pub async fn create_message_table(db: &DatabaseConnection) -> Result<(), DbErr> {
     let schema = Schema::new(DbBackend::Sqlite);
-    let mut table = schema.create_table_from_entity(
-        crate::models::chat::message_models::Entity
-    );
+    let mut table = schema.create_table_from_entity(crate::models::chat::message_models::Entity);
     table.if_not_exists();
     db.execute(&table).await?;
     Ok(())
 }
-

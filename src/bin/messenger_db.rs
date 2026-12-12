@@ -24,6 +24,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         println!("\n1 — Регистрация");
         println!("2 — Вход");
+        println!("3 — Проверить JobQueue");
         println!("0 — Завершить программу");
         let choice = read_input("Выберите действие: ");
 
@@ -38,6 +39,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     show_chats(&db, user_id).await?;
                 }
             }
+            "3" => queue_command_menu(),
             "0" => break,
             _ => println!("Неизвестный пункт меню."),
         }
@@ -45,6 +47,28 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     db.close().await?;
     Ok(())
+}
+
+// Именно здесь читается ручной ввод команд очереди; дальше они уходят в queue_client.rs.
+fn queue_command_menu() {
+    println!("\nРучная проверка очереди. Команды: ADD <текст>, TAKE, CONFIRM <id>.");
+    println!("Для ручной проверки TAKE остановите worker, иначе он может забрать задание первым.");
+
+    loop {
+        let command = read_input("Команда очереди (/back — назад): ");
+        if command.eq_ignore_ascii_case("/back") {
+            break;
+        }
+        if command.is_empty() {
+            println!("Введите команду.");
+            continue;
+        }
+
+        match queue_client::send_queue_command(&command) {
+            Ok(response) => println!("Ответ очереди: {response}"),
+            Err(error) => eprintln!("Не удалось связаться с queue_server: {error}"),
+        }
+    }
 }
 
 async fn register_user(db: &DatabaseConnection) -> Result<Option<Uuid>, Box<dyn std::error::Error>> {
@@ -202,6 +226,7 @@ async fn open_chat(
         }
 
         println!("----------------------------------------");
+        // Здесь читается текст сообщения; при отправке он также передаётся JobQueue по TCP.
         let text = read_input("Сообщение (/refresh — обновить, /back — назад): ");
         match text.to_ascii_lowercase().as_str() {
             "/back" => break,

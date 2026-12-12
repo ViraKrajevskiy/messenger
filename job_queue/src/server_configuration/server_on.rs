@@ -7,6 +7,8 @@ use super::command_handler::process_command;
 use crate::queue::JobQueue;
 
 pub fn main_server_function() -> io::Result<()> {
+    // Настройка адреса сервера. Сервер обрабатывает подключения по одному,
+    // поэтому команда от следующего клиента ждёт завершения текущей.
     let listener = TcpListener::bind("127.0.0.1:5757")?;
     let mut queue = JobQueue::load_from_file()?;
 
@@ -34,8 +36,11 @@ fn handle_connection_with_save(
     save: impl FnOnce(&JobQueue) -> io::Result<()>,
 ) -> io::Result<()> {
     let mut command = String::new();
+    // Здесь сервер читает строку из TCP-соединения. Ввод с клавиатуры находится
+    // в Messenger: src/bin/messenger_db.rs -> src/queue_client.rs.
     BufReader::new(stream.try_clone()?).read_line(&mut command)?;
 
+    // Обработчик меняет очередь, затем сервер сохраняет её и отвечает клиенту.
     let response = process_command(command.trim(), queue);
     save(queue)?;
     writeln!(stream, "{response}")?;

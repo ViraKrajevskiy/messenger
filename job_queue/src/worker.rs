@@ -10,6 +10,7 @@ use std::{
 const SERVER_ADDRESS: &str = "127.0.0.1:5757";
 const LOG_FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/processed_jobs.txt");
 
+// Worker не читает команды с клавиатуры: он сам отправляет TAKE и CONFIRM серверу.
 pub fn run_worker() {
     println!("Worker запущен. Ожидаю задания от сервера...");
 

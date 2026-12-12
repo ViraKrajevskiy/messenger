@@ -1,14 +1,13 @@
 
 сервер очереди:
 cargo run --manifest-path .\job_queue\Cargo.toml --bin queue_server
-
 Worker
 cargo run --manifest-path .\job_queue\Cargo.toml --bin queue_worker
 
 мессенджер
 cargo run --bin messenger_db
 
-Отправлять команды очереди вручную
+Отправлять команды очереди вручную остановить сервер
 function Send-QueueCommand($command) {
     $client = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 5757)
     $stream = $client.GetStream()
@@ -21,9 +20,22 @@ function Send-QueueCommand($command) {
     $reply
 }
 
-Send-QueueCommand "ADD проверить очередь"
+запомнить номер и отправить затем ID
+Send-QueueCommand "ADD manual-test"
+
 Send-QueueCommand "TAKE"
-Send-QueueCommand "CONFIRM 1"
+Send-QueueCommand "CONFIRM 20"
+Send-QueueCommand "TAKE"
+
+$take = Send-QueueCommand "TAKE"
+
+$take
+
+if ($take -match '^JOB (\d+) ') {
+    Send-QueueCommand "CONFIRM $($Matches[1])"
+}
+
+Get-Content .\job_queue\jobs.txt
 
 Смотреть файлы очереди
 Get-Content .\job_queue\jobs.txt

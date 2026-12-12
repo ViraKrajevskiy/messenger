@@ -1,5 +1,6 @@
 use crate::queue::JobQueue;
 
+// Получает уже прочитанную сервером TCP-команду; stdin здесь не используется.
 pub(super) fn process_command(command: &str, queue: &mut JobQueue) -> String {
     let (name, argument) = command.split_once(' ').unwrap_or((command, ""));
 

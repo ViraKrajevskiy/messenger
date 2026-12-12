@@ -7,6 +7,7 @@ use std::{
 use super::model::{Job, JobQueue, JobStatus};
 
 impl JobQueue {
+    // Файловое сохранение состояния очереди; терминальный ввод обрабатывается сервером.
     pub fn save_to_file(&self) -> io::Result<()> {
         self.save_to_path(&jobs_file_path())
     }
@@ -95,5 +96,6 @@ impl JobQueue {
 }
 
 fn jobs_file_path() -> std::path::PathBuf {
+    // Файл лежит рядом с Cargo.toml отдельного проекта job_queue.
     Path::new(env!("CARGO_MANIFEST_DIR")).join("jobs.txt")
 }

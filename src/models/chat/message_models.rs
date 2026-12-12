@@ -1,5 +1,5 @@
-use uuid::Uuid;
 use sea_orm::entity::prelude::*;
+use uuid::Uuid;
 
 #[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
